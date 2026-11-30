@@ -7,7 +7,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$REPO_ROOT/build/versions.sh"
 . "$REPO_ROOT/build/msc.sh"
 mode="$(sh "$REPO_ROOT/build/mode.sh")"
-case "$mode" in cross|linux) slices="x86_64 arm64" ;; native) slices=x86_64 ;; *) echo "build: mode '$mode'" >&2; exit 2 ;; esac
+case "$mode" in modern|linux) slices="x86_64 arm64" ;; mavericks) slices=x86_64 ;; *) echo "build: mode '$mode'" >&2; exit 2 ;; esac
 # platform: never Rosetta -- the slice that runs is the host's own: x86_64 on an Intel Mac or 10.9, arm64 on
 #           Apple Silicon, even from a shell Rosetta translates (uname -m says x86_64 there)
 run=none
@@ -24,7 +24,7 @@ for a in $slices; do
   fi
 done
 rm -rf "$STAGE_ROOT" "$WORK/test"; mkdir -p "$STAGE/bin" "$STAGE/share/doc/ninja" "$WORK/test"
-if [ "$mode" != native ]; then
+if [ "$mode" != mavericks ]; then
   LIPO="$(sh "$REPO_ROOT/build/fetch-clang22.sh")/bin/llvm-lipo"; export LIPO
   rm -rf "$WORK/merge"; mkdir -p "$WORK/merge/x86_64/bin" "$WORK/merge/arm64/bin"
   cp "$WORK/b-x86_64/ninja" "$WORK/merge/x86_64/bin/"; cp "$WORK/b-arm64/ninja" "$WORK/merge/arm64/bin/"

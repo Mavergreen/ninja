@@ -59,5 +59,5 @@ grep -Fx -- "-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld --ld-path=$t/compiler/bin/ld6
 grep -F -- "-isystem /sdk-arm64/usr/include/c++/v1" "$t/args-b-arm64" >/dev/null || fail "the arm64 slice compiles against the 11.3 SDK's libc++ headers"
 [ "$(cat "$t/work/mavergreen-ninja/build-tools.txt")" = "build-cmake=cmake version 9.9.9
 build-ninja=1.99.0" ] || fail "Linux must record the runner's cmake and ninja that built the slices, and no make (got: $(cat "$t/work/mavergreen-ninja/build-tools.txt"))"
-if MAVERICKS_MODE=native sh "$t/repo/build/build-slice.sh" arm64 >/dev/null 2>&1; then fail "a 10.9 build must refuse the arm64 slice"; fi
+if MAVERICKS_MODE=mavericks sh "$t/repo/build/build-slice.sh" arm64 >/dev/null 2>&1; then fail "a 10.9 build must refuse the arm64 slice"; fi
 echo 'PASS: Linux builds both slices with host CMake/Ninja and clang22, merges them, and runs no target binary'

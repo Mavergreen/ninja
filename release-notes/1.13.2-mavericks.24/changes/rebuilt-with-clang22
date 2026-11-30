@@ -1,0 +1,1 @@
+ninja installs and runs exactly as before; this release only rebuilds it with clang22 22.1.8-mavericks.35 and make 4.4.1-mavericks.25.

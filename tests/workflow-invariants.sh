@@ -28,12 +28,12 @@ grep -q '^- macos-runner:release.yml:modern-smoke: ' "$ROOT/INGREDIENTS.md" || f
 
 vm="$(job vm-test)"
 printf '%s\n' "$vm" | grep -q 'uses: Mavergreen/mavericks-vm@v1' || fail "a vm-test job must boot Mac OS X 10.9 with Mavergreen/mavericks-vm"
-printf '%s\n' "$vm" | grep -q 'needs: \[ver, build\]' || fail "vm-test must test the pkg the build job made"
+printf '%s\n' "$vm" | grep -q 'needs: \[version-check, build\]' || fail "vm-test must test the pkg the build job made"
 printf '%s\n' "$vm" | grep -q 'packages: write' || fail "vm-test needs packages: write for mavericks-vm's shared guest cache"
 printf '%s\n' "$vm" | grep -q 'check-release-on-10.9.sh "$NINJA_FULL_VERSION" "$PWD/nt/ninja_test-x86_64"' \
   || fail "vm-test must pass the x86_64 ninja_test to check-release-on-10.9.sh: it is the only run of that slice's tests"
 ms="$(job modern-smoke)"
-printf '%s\n' "$ms" | grep -q 'needs: \[ver, build\]' || fail "modern-smoke must test the pkg the build job made"
+printf '%s\n' "$ms" | grep -q 'needs: \[version-check, build\]' || fail "modern-smoke must test the pkg the build job made"
 printf '%s\n' "$ms" | grep -q 'sudo installer -pkg "dist/ninja-$NINJA_FULL_VERSION.pkg"' || fail "modern-smoke must install the pkg"
 printf '%s\n' "$ms" | grep -q 'run-ninja-test.sh nt/ninja_test-arm64 tests/known-failures-arm64.txt' \
   || fail "modern-smoke must run the arm64 ninja_test: it is the only run of that slice's tests"
@@ -87,7 +87,7 @@ printf '%s\n' "$code" | grep -q '^      reconcile:$' || fail "workflow_dispatch 
 has 'release-needed.sh' || fail "a reconcile dispatch publishes only while release-needed.sh says PUBLISH"
 grep -q 'dispatch-field: reconcile=true' "$ROOT/.github/workflows/reconcile.yml" || fail "reconcile.yml dispatches with reconcile=true"
 job retry | grep -q 'uses: Mavergreen/shipyard/.github/workflows/retry-release.yml@v1' || fail "a retry job re-dispatches a release that lost its tag race"
-job retry | grep -q 'needs: \[ver, publish\]' || fail "retry needs publish"
+job retry | grep -q 'needs: \[version-check, publish\]' || fail "retry needs publish"
 gate="$(job required)"
 printf '%s\n' "$gate" | grep -q 'name: required (release)' && printf '%s\n' "$gate" | grep -q 'if: always()' \
   && printf '%s\n' "$gate" | grep -q 'uses: Mavergreen/shipyard/.github/actions/required-gate@v1' \

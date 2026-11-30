@@ -19,7 +19,7 @@ case "$archs" in
   *) echo "package-pkg: the staged ninja is '$archs', neither x86_64 nor x86_64 and arm64" >&2; exit 1 ;;
 esac
 sh "$REPO_ROOT/build/compat-gate.sh" "$STAGE/bin/ninja" "$archs" >&2
-VER="$(sh "$SHIPYARD_SCRIPTS/resolve-version.sh" "$(sh "$SHIPYARD_SCRIPTS/release-mode.sh")")"
+if [ -s "$REPO_ROOT/VERSION" ]; then VER="$(tr -d "[:space:]" < "$REPO_ROOT/VERSION")"; else VER="$(sh "$SHIPYARD_SCRIPTS/release-version.sh" --root "$REPO_ROOT" --product ninja --mode "$(sh "$SHIPYARD_SCRIPTS/release-mode.sh")")"; fi
 pr="$WORK/pkgroot"; scr="$WORK/pkg-scripts"; comp="$WORK/$SHORT-component.pkg"
 rm -rf "$pr" "$scr" "$comp"; mkdir -p "$pr$(dirname "$PREFIX")" "$REPO_ROOT/dist"
 rm -f "$REPO_ROOT"/dist/"$SHORT"-*.pkg

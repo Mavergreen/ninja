@@ -9,7 +9,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 A="${1:?usage: build-slice.sh x86_64|arm64}"
 case "$A" in x86_64|arm64) : ;; *) echo "build-slice: arch '$A' is neither x86_64 nor arm64" >&2; exit 2 ;; esac
 mode="$(sh "$REPO_ROOT/build/mode.sh")"
-[ "$mode" != native ] || [ "$A" = x86_64 ] || { echo 'build-slice: a 10.9 build makes x86_64 only' >&2; exit 2; }
+[ "$mode" != mavericks ] || [ "$A" = x86_64 ] || { echo 'build-slice: a 10.9 build makes x86_64 only' >&2; exit 2; }
 SRC="$(sh "$REPO_ROOT/build/fetch-ninja.sh")"
 GT="$(sh "$REPO_ROOT/build/fetch-googletest.sh" "$SRC")"
 CL="$(sh "$REPO_ROOT/build/fetch-clang22.sh")"

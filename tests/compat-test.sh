@@ -18,6 +18,6 @@ if sh "$ROOT/build/compat-gate.sh" "$t/c" x86_64 > "$t/out" 2>&1; then fail "an 
 grep -q "required symbol '_clock_gettime'" "$t/out" || fail "the refusal must name _clock_gettime (got: $(cat "$t/out"))"
 N="$STAGE/bin/ninja"
 [ -x "$N" ] || { echo "not built (no $N) -- skipping the shipped half"; exit 77; }
-if [ "$(sh "$ROOT/build/mode.sh")" = native ]; then want=x86_64; else want="x86_64 arm64"; fi
+if [ "$(sh "$ROOT/build/mode.sh")" = mavericks ]; then want=x86_64; else want="x86_64 arm64"; fi
 sh "$ROOT/build/compat-gate.sh" "$N" "$want" || fail "the staged ninja must pass the gate as '$want'"
 echo "PASS: compat"
