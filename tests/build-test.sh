@@ -7,7 +7,7 @@ fail() { echo "FAIL: $1"; exit 1; }
 N="$STAGE/bin/ninja"
 [ -x "$N" ] || { echo "not built (no $N) -- skipping"; exit 77; }
 CL="$(sh "$ROOT/build/fetch-clang22.sh")"
-if [ "$(sh "$ROOT/build/mode.sh")" = native ]; then want=x86_64; else want="x86_64 arm64"; fi
+if [ "$(sh "$ROOT/build/mode.sh")" = mavericks ]; then want=x86_64; else want="x86_64 arm64"; fi
 got="$("$CL/bin/llvm-lipo" -info "$N" | sed -n "s/.*: //p" | xargs)"
 [ "$got" = "$want" ] || fail "the staged ninja must be exactly '$want' (got $got)"
 [ -s "$STAGE/share/doc/ninja/COPYING" ] || fail "the stage must carry ninja's COPYING (Apache-2.0)"

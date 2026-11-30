@@ -43,6 +43,10 @@ x86_64 `ninja_test`, which also launches the updater check-only. The `modern-smo
 pkg on an Apple Silicon runner, runs the installed ninja, the arm64 `ninja_test` and the updater.
 Publishing waits for both.
 
+## Versioning
+
+- port
+
 ## Declared state
 
 - upstream: UPSTREAM_VERSION

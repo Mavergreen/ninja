@@ -14,7 +14,7 @@ TC="$(dirname "$SHIPYARD_SCRIPTS")/MavericksToolchain.cmake"
 CL="$(sh "$REPO_ROOT/build/fetch-clang22.sh")"
 LIPO="$CL/bin/llvm-lipo"; OTOOL="$CL/bin/llvm-otool"; NM="$CL/bin/llvm-nm"; STRINGS="$CL/bin/llvm-strings"
 export LIPO OTOOL NM STRINGS
-slices="x86_64:10.9"; [ "$mode" = native ] || slices="x86_64:10.9 arm64:11.0"
+slices="x86_64:10.9"; [ "$mode" = mavericks ] || slices="x86_64:10.9 arm64:11.0"
 for s in $slices; do
   a="${s%%:*}"; floor="${s#*:}"
   rm -rf "$WORK/updater-$a"
@@ -24,7 +24,7 @@ for s in $slices; do
   "$SC" --build "$WORK/updater-$a" >&2
 done
 out="$WORK/updater/ninja-updater.app"; rm -rf "$out"; mkdir -p "$WORK/updater"
-if [ "$mode" = native ]; then
+if [ "$mode" = mavericks ]; then
   cp -R "$WORK/updater-x86_64/ninja-updater.app" "$out"
 else
   sh "$SHIPYARD_SCRIPTS/lipo-merge-tree.sh" --a "$WORK/updater-x86_64/ninja-updater.app" \

@@ -10,8 +10,8 @@ set -- "$ROOT"/dist/ninja-*.pkg
 PKG="$1"
 mode="$(sh "$ROOT/build/mode.sh")"
 case "$mode:$(basename "$PKG")" in
-  native:*-x86_64-dev.pkg) : ;;
-  native:*) fail "a 10.9 build must name its pkg -x86_64-dev so it cannot pass for a release" ;;
+  mavericks:*-x86_64-dev.pkg) : ;;
+  mavericks:*) fail "a 10.9 build must name its pkg -x86_64-dev so it cannot pass for a release" ;;
   *:ninja-*-x86_64-dev.pkg) fail "a $mode build makes the release pkg, not a -x86_64-dev one" ;;
 esac
 CL="$(sh "$ROOT/build/fetch-clang22.sh")"
@@ -26,7 +26,7 @@ mkdir "$t/root"; gzip -dc < "$comp/Payload" > "$t/payload.cpio" || fail "the pkg
 P="$t/root$PREFIX"
 for f in bin/ninja share/doc/ninja/COPYING mavergreen.plist; do [ -s "$P/$f" ] || fail "the pkg must install $PREFIX/$f"; done
 cmp -s "$P/bin/ninja" "$STAGE/bin/ninja" || fail "the pkg's ninja must be the one build.sh gated"
-if [ "$mode" = native ]; then want=x86_64; else want="x86_64 arm64"; fi
+if [ "$mode" = mavericks ]; then want=x86_64; else want="x86_64 arm64"; fi
 [ "$(archs_of "$P/bin/ninja")" = "$want" ] || fail "the pkg's ninja must be '$want'"
 app="$t/root/Library/Application Support/Mavergreen/ninja-updater.app"
 [ -d "$app" ] || fail "the pkg must install ninja-updater.app"
@@ -44,11 +44,11 @@ grep -q '<os-version min="10.9.5"' "$d" || fail "the Distribution must declare t
 grep -q "id=\"$IDENTIFIER\"" "$d" || fail "the pkg must carry $IDENTIFIER"
 declared="$(sed -n 's/.*hostArchitectures="\([^"]*\)".*/\1/p' "$d")"
 case "$mode" in
-  native) [ "$declared" = x86_64 ] || fail "a 10.9 dev pkg declares hostArchitectures x86_64 only (declares '$declared')" ;;
+  mavericks) [ "$declared" = x86_64 ] || fail "a 10.9 dev pkg declares hostArchitectures x86_64 only (declares '$declared')" ;;
   *) [ "$declared" = x86_64,arm64 ] || fail "the release pkg installs on Intel and Apple Silicon (declares '$declared')" ;;
 esac
 [ "$declared" = "$(archs_of "$P/bin/ninja" | tr ' ' ',')" ] || fail "the declared host architectures '$declared' must match the payload ninja's slices"
-info="$ROOT/dist/build-info-$([ "$mode" = native ] && echo dev || echo release).txt"
+info="$ROOT/dist/build-info-$([ "$mode" = mavericks ] && echo dev || echo release).txt"
 [ -f "$info" ] || fail "packaging must write $info"
 key() { sed -n "s/^$1=//p" "$info"; }
 tool_line() { "$1" --version 2>/dev/null | sed -n 1p | tr -d '\n' | tr -s '[:space:]' '_'; }

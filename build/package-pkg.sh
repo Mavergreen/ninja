@@ -19,7 +19,7 @@ case "$archs" in
   *) echo "package-pkg: the staged ninja is '$archs', neither x86_64 nor x86_64 and arm64" >&2; exit 1 ;;
 esac
 sh "$REPO_ROOT/build/compat-gate.sh" "$STAGE/bin/ninja" "$archs" >&2
-VER="$(sh "$SHIPYARD_SCRIPTS/resolve-version.sh" "$(sh "$SHIPYARD_SCRIPTS/release-mode.sh")")"
+if [ -s "$REPO_ROOT/VERSION" ]; then VER="$(tr -d "[:space:]" < "$REPO_ROOT/VERSION")"; else VER="$(sh "$SHIPYARD_SCRIPTS/release-version.sh" --root "$REPO_ROOT" --product ninja --mode "$(sh "$SHIPYARD_SCRIPTS/release-mode.sh")")"; fi
 pr="$WORK/pkgroot"; scr="$WORK/pkg-scripts"; comp="$WORK/$SHORT-component.pkg"
 rm -rf "$pr" "$scr" "$comp"; mkdir -p "$pr$(dirname "$PREFIX")" "$REPO_ROOT/dist"
 rm -f "$REPO_ROOT"/dist/"$SHORT"-*.pkg
@@ -29,7 +29,7 @@ app="${NINJA_UPDATER_APP:-$(sh "$REPO_ROOT/build/build-updater.sh")}"
 [ -x "$app/Contents/MacOS/$SHORT-updater" ] || { echo "package-pkg: $app has no executable Contents/MacOS/$SHORT-updater -- not a built updater" >&2; exit 1; }
 find "$pr" -name '._*' -delete
 sh "$SHIPYARD_SCRIPTS/stage_product.sh" --stage "$pr" --product "$SHORT" --name "ninja for Mavericks" \
-  --version "$VER" --scripts-out "$scr" --updater-app "$app"
+  --version "$VER" --scripts-out "$scr" --slim-host 'bin/*' --updater-app "$app"
 sh "$SHIPYARD_SCRIPTS/build_component_pkg.sh" --root "$pr" --identifier "$IDENTIFIER" --version "$VER" \
   --install-location / --scripts "$scr" --out "$comp" >/dev/null
 pkg="$REPO_ROOT/dist/$SHORT-$VER$suffix.pkg"

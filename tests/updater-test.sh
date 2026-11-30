@@ -8,7 +8,7 @@ app="$WORK/updater/ninja-updater.app"
 bin="$app/Contents/MacOS/ninja-updater"
 [ -x "$bin" ] || { echo "not built (no $bin) -- run build/package-pkg.sh; skipping"; exit 77; }
 CL="$(sh "$ROOT/build/fetch-clang22.sh")"
-if [ "$(sh "$ROOT/build/mode.sh")" = native ]; then want='x86_64 EXECUTE 10.9 10.9'
+if [ "$(sh "$ROOT/build/mode.sh")" = mavericks ]; then want='x86_64 EXECUTE 10.9 10.9'
 else want='x86_64 EXECUTE 10.9 10.9
 arm64 EXECUTE 11.0 11.3'; fi
 got="$(LIPO="$CL/bin/llvm-lipo" OTOOL="$CL/bin/llvm-otool" sh "$SHIPYARD_SCRIPTS/macho-slices.sh" "$bin")"
