@@ -29,7 +29,7 @@ app="${NINJA_UPDATER_APP:-$(sh "$REPO_ROOT/build/build-updater.sh")}"
 [ -x "$app/Contents/MacOS/$SHORT-updater" ] || { echo "package-pkg: $app has no executable Contents/MacOS/$SHORT-updater -- not a built updater" >&2; exit 1; }
 find "$pr" -name '._*' -delete
 sh "$SHIPYARD_SCRIPTS/stage_product.sh" --stage "$pr" --product "$SHORT" --name "ninja for Mavericks" \
-  --version "$VER" --scripts-out "$scr" --updater-app "$app"
+  --version "$VER" --scripts-out "$scr" --slim-host 'bin/*' --updater-app "$app"
 sh "$SHIPYARD_SCRIPTS/build_component_pkg.sh" --root "$pr" --identifier "$IDENTIFIER" --version "$VER" \
   --install-location / --scripts "$scr" --out "$comp" >/dev/null
 pkg="$REPO_ROOT/dist/$SHORT-$VER$suffix.pkg"
