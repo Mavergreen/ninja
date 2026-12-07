@@ -53,6 +53,10 @@ Publishing waits for both.
 - ninja-source: components/ninja/source
 - clang22: components/clang22/version
 
+## Trust
+
+- trust: none: build tool; no TLS
+
 ## Conformance deviations
 
 - arm64:usr/local/mavergreen/ninja/bin/ninja: developers and CI on Apple Silicon run this ninja to build Mavericks artifacts, so the pkg carries an arm64 (11.0) slice beside the x86_64 (10.9) one.
