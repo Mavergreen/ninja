@@ -85,7 +85,8 @@ for j in scan publish; do
 done
 
 printf '%s\n' "$code" | grep -q '^      reconcile:$' || fail "workflow_dispatch declares the reconcile input the backstop sets"
-has 'release-needed.sh' || fail "a reconcile dispatch publishes only while release-needed.sh says PUBLISH"
+has 'release-decision.sh' || fail "push, dispatch and reconcile publish by one decision, release-decision.sh"
+[ ! -e "$ROOT/.github/workflows/repackage-on-ingredient-bump.yml" ] || fail "no repackage caller: the push run is the one publisher"
 grep -q 'dispatch-field: reconcile=true' "$ROOT/.github/workflows/reconcile.yml" || fail "reconcile.yml dispatches with reconcile=true"
 job retry | grep -q 'uses: Mavergreen/shipyard/.github/workflows/retry-release.yml@v1' || fail "a retry job re-dispatches a release that lost its tag race"
 job retry | grep -q 'needs: \[version-check, publish\]' || fail "retry needs publish"
